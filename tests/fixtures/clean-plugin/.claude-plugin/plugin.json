@@ -1,0 +1,5 @@
+{
+  "name": "fake-clean-example",
+  "version": "1.0.0",
+  "description": "FAKE test plugin for plugin-inspector. One harmless skill and one command."
+}

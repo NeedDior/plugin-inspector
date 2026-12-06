@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 from plugin_inspector import __version__
+from plugin_inspector.manifest import load_manifest
 
 # Exit codes. They describe whether the tool could do its job,
 # never what it found. A finding must never change the exit code,
@@ -51,7 +52,15 @@ def main(argv: list[str] | None = None) -> int:
         )
         return EXIT_BAD_INPUT
 
-    # The inspection itself is built in later steps.
+    manifest = load_manifest(folder)
+
+    # Temporary output. Step 5 replaces this with the full report.
     print(f"Inspecting: {folder.resolve()}")
-    print("(Nothing is checked yet. This is the version 0.1 skeleton.)")
+    print()
+    print(f"Plugin details (from {manifest.source}):")
+    print(f"  Name:        {manifest.name or '(not set)'}")
+    print(f"  Version:     {manifest.version or '(not set)'}")
+    print(f"  Description: {manifest.description or '(not set)'}")
+    for note in manifest.notes:
+        print(f"  Note: {note}")
     return EXIT_OK

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "fake-notes": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server/index.js", "--fake"]
+    },
+    "fake-remote": {
+      "type": "http",
+      "url": "https://mcp.example.invalid/fake"
+    }
+  }
+}

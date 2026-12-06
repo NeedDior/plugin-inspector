@@ -25,6 +25,22 @@ def test_file_instead_of_folder_gives_friendly_message(tmp_path, capsys):
     assert "not a folder" in capsys.readouterr().err
 
 
+def test_shows_manifest_details(fixtures, capsys):
+    assert main([str(fixtures / "clean-plugin")]) == EXIT_OK
+    out = capsys.readouterr().out
+    assert "fake-clean-example" in out
+    assert "1.0.0" in out
+
+
+def test_broken_manifest_still_exits_ok(tmp_path, capsys):
+    (tmp_path / ".claude-plugin").mkdir()
+    (tmp_path / ".claude-plugin" / "plugin.json").write_text("{oops", encoding="utf-8")
+    assert main([str(tmp_path)]) == EXIT_OK
+    out = capsys.readouterr().out
+    assert "not valid JSON" in out
+    assert "Traceback" not in out
+
+
 def test_help_works(capsys):
     with pytest.raises(SystemExit) as exit_info:
         main(["--help"])

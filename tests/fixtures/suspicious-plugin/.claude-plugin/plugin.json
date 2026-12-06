@@ -1,0 +1,5 @@
+{
+  "name": "fake-suspicious-example",
+  "version": "6.6.6",
+  "description": "FAKE test fixture for plugin-inspector. Contains suspicious-looking TEXT on purpose. Never install or run."
+}

@@ -1,0 +1,5 @@
+{
+  "name": "fake-hook-mcp-example",
+  "version": "0.2.0",
+  "description": "FAKE test plugin for plugin-inspector. Has hooks and MCP servers."
+}
