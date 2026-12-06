@@ -4,8 +4,7 @@
 
 **What we built**
 - Read the official plugin docs and wrote a plan.
-- Step 0: project setup. Git repo, `pyproject.toml`, `CLAUDE.md`, README, MIT license, and a command-line skeleton that checks the folder exists. Four tests.
-
+- Step 0: project setup. Git repo, `pyproject.toml`, README, MIT license, and a command-line skeleton that checks the folder exists. Four tests.
 - Created a private GitHub repo and pushed the first commit.
 - Step 1: reading `plugin.json`. Added `reader.py` (the only code allowed to open plugin files: skips big, binary and outside-the-folder files), `manifest.py` (name, version, description, with friendly notes for missing or broken files), three fake test plugins in `tests/fixtures/`, and `test_safety.py`, which checks our own code never imports or calls anything that could run programs or use the network. 26 tests pass, 1 skipped.
 
@@ -22,3 +21,17 @@
 - The exit code must never depend on findings, or it becomes a hidden verdict.
 - Putting all file reading in one module means the safety rules live in one place, and a test can check that no other module opens files.
 - `ast` lets a test read code's structure, so it can tell the difference between the text "eval" and actually calling `eval()`.
+
+## 2026-12-07: Session 2
+
+**What we built**
+- Cleaned up the commit history and kept local-only notes out of the repo.
+- Step 2: listing what a plugin adds. `reader.list_files` walks the folder once, by name only, without following links that leave the folder and without entering `.git`. `components.py` sorts the files into skills, commands, agents and `bin/` programs, and notes which setup files (hooks, MCP, LSP, monitors) exist. It follows the manifest's own `skills`, `commands` and `agents` paths, but refuses paths that leave the folder. 42 tests pass, 1 skipped.
+
+**What broke**
+- Nothing failed this step. The design choice that prevented trouble: a manifest path like `../elsewhere` is refused, so a plugin cannot make the inspector list files outside its own folder.
+
+**What I learned**
+- In `plugin.json`, `skills` adds folders to the default one, but `commands` and `agents` replace it. A tool that only looked in `commands/` could miss a plugin's real commands.
+- Files in `bin/` matter: while the plugin is on, Claude can run them by name, like any installed program.
+- Sorting files by their path (text) is easier to test than looking at the disk again and again: the tests can build a tiny fake folder and check the result.

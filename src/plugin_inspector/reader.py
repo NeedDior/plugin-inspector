@@ -16,11 +16,14 @@ show in the report.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import os
+from dataclasses import dataclass, field
 from pathlib import Path
 
 MAX_BYTES = 1_000_000
 _BINARY_SNIFF_BYTES = 8192
+MAX_FILES = 5_000
+SKIPPED_FOLDERS = {".git"}  # version-control internals, not part of the plugin
 
 
 @dataclass(frozen=True)
@@ -76,3 +79,52 @@ def safe_read(root: Path, path: Path) -> ReadResult:
     # "utf-8-sig" also removes an invisible marker some Windows editors add at the start.
     # errors="replace" turns any broken characters into a placeholder instead of crashing.
     return ReadResult(data.decode("utf-8-sig", errors="replace"))
+
+
+@dataclass
+class FileList:
+    """Every file found in the inspected folder, plus what was skipped and why."""
+
+    files: list[str] = field(default_factory=list)                    # paths like "skills/x/SKILL.md"
+    skipped: list[tuple[str, str]] = field(default_factory=list)      # (path, reason)
+    truncated: bool = False                                           # stopped at MAX_FILES?
+
+
+def list_files(root: Path, max_files: int = MAX_FILES) -> FileList:
+    """List the files in `root`, without following links out of it.
+
+    This only looks at names. It never opens a file.
+    """
+    result = FileList()
+
+    def on_error(error: OSError) -> None:
+        where = display_path(root, Path(error.filename)) if error.filename else "a folder"
+        result.skipped.append((where, "could not be listed (permission denied or unreadable)"))
+
+    for folder, subfolders, filenames in os.walk(root, onerror=on_error, followlinks=False):
+        folder_path = Path(folder)
+
+        kept = []
+        for name in sorted(subfolders):
+            sub = folder_path / name
+            if name in SKIPPED_FOLDERS:
+                continue
+            if sub.is_symlink():
+                result.skipped.append(
+                    (display_path(root, sub), "is a link to another folder, so it was not followed")
+                )
+                continue
+            kept.append(name)
+        subfolders[:] = kept  # tells os.walk which folders to go into next
+
+        for name in sorted(filenames):
+            path = folder_path / name
+            rel = display_path(root, path)
+            if path.is_symlink() and not is_inside(root, path):
+                result.skipped.append((rel, "is a link that points outside the plugin folder"))
+                continue
+            if len(result.files) >= max_files:
+                result.truncated = True
+                return result
+            result.files.append(rel)
+    return result

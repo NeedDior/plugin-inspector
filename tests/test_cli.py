@@ -32,6 +32,18 @@ def test_shows_manifest_details(fixtures, capsys):
     assert "1.0.0" in out
 
 
+def test_shows_components(fixtures, capsys):
+    main([str(fixtures / "clean-plugin")])
+    out = capsys.readouterr().out
+    assert "Skills: 1" in out
+    assert "say-hello  (skills/say-hello/SKILL.md)" in out
+
+
+def test_empty_folder_message(tmp_path, capsys):
+    assert main([str(tmp_path)]) == EXIT_OK
+    assert "has no files" in capsys.readouterr().out
+
+
 def test_broken_manifest_still_exits_ok(tmp_path, capsys):
     (tmp_path / ".claude-plugin").mkdir()
     (tmp_path / ".claude-plugin" / "plugin.json").write_text("{oops", encoding="utf-8")

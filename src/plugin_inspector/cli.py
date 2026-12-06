@@ -11,7 +11,9 @@ import sys
 from pathlib import Path
 
 from plugin_inspector import __version__
+from plugin_inspector.components import find_components
 from plugin_inspector.manifest import load_manifest
+from plugin_inspector.reader import list_files
 
 # Exit codes. They describe whether the tool could do its job,
 # never what it found. A finding must never change the exit code,
@@ -63,4 +65,29 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  Description: {manifest.description or '(not set)'}")
     for note in manifest.notes:
         print(f"  Note: {note}")
+
+    listing = list_files(folder)
+    components = find_components(listing.files, manifest)
+
+    print()
+    if not listing.files:
+        print("This folder has no files, so the plugin adds nothing.")
+    print("What it adds:")
+    for label, items in (
+        ("Skills", components.skills),
+        ("Commands", components.commands),
+        ("Agents", components.agents),
+        ("Programs in bin/ (added to the command path)", components.bin_programs),
+    ):
+        print(f"  {label}: {len(items)}")
+        for item in items:
+            print(f"    - {item.name}  ({item.source})")
+    if components.config_files:
+        print("  Setup files found (read in a later step): " + ", ".join(components.config_files))
+    for note in components.notes:
+        print(f"  Note: {note}")
+    for path, reason in listing.skipped:
+        print(f"  Skipped: {path} {reason}.")
+    if listing.truncated:
+        print(f"  Note: the folder has more than {len(listing.files):,} files; only the first were listed.")
     return EXIT_OK
