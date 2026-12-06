@@ -27,11 +27,15 @@
 **What we built**
 - Cleaned up the commit history and kept local-only notes out of the repo.
 - Step 2: listing what a plugin adds. `reader.list_files` walks the folder once, by name only, without following links that leave the folder and without entering `.git`. `components.py` sorts the files into skills, commands, agents and `bin/` programs, and notes which setup files (hooks, MCP, LSP, monitors) exist. It follows the manifest's own `skills`, `commands` and `agents` paths, but refuses paths that leave the folder. 42 tests pass, 1 skipped.
+- Step 3: reading what runs. `config.py` lists every hook (event, matcher, type, what it runs), every MCP and LSP server (command and arguments, or web address), and background monitors, each with its source file. It reads `hooks/hooks.json`, `.mcp.json`, `.lsp.json`, `monitors/monitors.json`, and whatever `plugin.json` adds inline or by path. 60 tests pass, 1 skipped.
 
 **What broke**
 - Nothing failed this step. The design choice that prevented trouble: a manifest path like `../elsewhere` is refused, so a plugin cannot make the inspector list files outside its own folder.
+- Step 3 tests all passed on the first run, because each broken-input case (wrong types, missing keys, invalid JSON) was written as a test alongside the code.
 
 **What I learned**
 - In `plugin.json`, `skills` adds folders to the default one, but `commands` and `agents` replace it. A tool that only looked in `commands/` could miss a plugin's real commands.
 - Files in `bin/` matter: while the plugin is on, Claude can run them by name, like any installed program.
 - Sorting files by their path (text) is easier to test than looking at the disk again and again: the tests can build a tiny fake folder and check the result.
+- Environment variable values in MCP settings can be secrets, so the report shows only their names.
+- Commands are shown exactly as written, placeholders like `${CLAUDE_PLUGIN_ROOT}` included. Filling them in would mean guessing, and the report must only state facts.

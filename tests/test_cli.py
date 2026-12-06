@@ -39,6 +39,15 @@ def test_shows_components(fixtures, capsys):
     assert "say-hello  (skills/say-hello/SKILL.md)" in out
 
 
+def test_shows_hooks_and_servers(fixtures, capsys):
+    main([str(fixtures / "hook-and-mcp-plugin")])
+    out = capsys.readouterr().out
+    assert "Hooks: 2" in out
+    assert "MCP servers: 2" in out
+    assert "Event: PreToolUse   Matcher: Bash" in out
+    assert "Runs: node ${CLAUDE_PLUGIN_ROOT}/server/index.js --fake" in out
+
+
 def test_empty_folder_message(tmp_path, capsys):
     assert main([str(tmp_path)]) == EXIT_OK
     assert "has no files" in capsys.readouterr().out

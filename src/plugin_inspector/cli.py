@@ -12,6 +12,7 @@ from pathlib import Path
 
 from plugin_inspector import __version__
 from plugin_inspector.components import find_components
+from plugin_inspector.config import load_config
 from plugin_inspector.manifest import load_manifest
 from plugin_inspector.reader import list_files
 
@@ -68,6 +69,7 @@ def main(argv: list[str] | None = None) -> int:
 
     listing = list_files(folder)
     components = find_components(listing.files, manifest)
+    config = load_config(folder, listing.files, manifest)
 
     print()
     if not listing.files:
@@ -82,10 +84,44 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  {label}: {len(items)}")
         for item in items:
             print(f"    - {item.name}  ({item.source})")
-    if components.config_files:
-        print("  Setup files found (read in a later step): " + ", ".join(components.config_files))
+    print(f"  Hooks: {len(config.hooks)}")
+    print(f"  MCP servers: {len(config.mcp_servers)}")
+    if config.lsp_servers:
+        print(f"  LSP servers: {len(config.lsp_servers)}")
+    if config.monitors:
+        print(f"  Background monitors: {len(config.monitors)}")
     for note in components.notes:
         print(f"  Note: {note}")
+
+    if config.hooks:
+        print()
+        print("Hooks (run automatically when the event happens):")
+        for hook in config.hooks:
+            print(f"  - Event: {hook.event}   Matcher: {hook.matcher}   Type: {hook.kind}")
+            print(f"    Runs: {hook.runs}")
+            print(f"    From: {hook.source}")
+    for title, servers in (("MCP servers", config.mcp_servers), ("LSP servers", config.lsp_servers)):
+        if not servers:
+            continue
+        print()
+        print(f"{title} (started or connected to while the plugin is on):")
+        for server in servers:
+            print(f"  - {server.name}   Type: {server.transport}")
+            print(f"    Runs: {server.runs}")
+            if server.env_names:
+                print(f"    Sets environment variables: {', '.join(server.env_names)}")
+            print(f"    From: {server.source}")
+    if config.monitors:
+        print()
+        print("Background monitors (commands that keep running in the background):")
+        for monitor in config.monitors:
+            print(f"  - {monitor.name}")
+            print(f"    Runs: {monitor.command}")
+            print(f"    From: {monitor.source}")
+    if config.notes:
+        print()
+        for note in config.notes:
+            print(f"Note: {note}")
     for path, reason in listing.skipped:
         print(f"  Skipped: {path} {reason}.")
     if listing.truncated:
