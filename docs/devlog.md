@@ -56,3 +56,4 @@
 - A missing value is written as `null`, not left out, so programs can rely on every key being there.
 - A README is a promise. Every example in ours is copied from real output, and the "What it does not do" table is as important as the feature list.
 - A version number has rules: Python accepts `0.1.0` or `0.1.0a1` (alpha), but not `0.a`. A git tag marks the exact commit that is version 0.1.0, so anyone can get that version back later.
+- Rewriting history and force-pushing changes the branch, but GitHub still keeps a log of earlier pushes, and old commits stay reachable by their ID for a while. Before making the repository public, it was recreated on GitHub and the clean history pushed again, so the public log starts at version 0.1.0.
