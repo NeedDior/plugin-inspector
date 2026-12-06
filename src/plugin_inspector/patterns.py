@@ -192,12 +192,14 @@ def find_patterns(root: Path, files: list[str]) -> Findings:
             continue
         scan_text(rel, result.text, findings)
 
+    readable = {"shell": "shell command", "urls": "web address",
+                "secrets": "secret-looking", "phrases": "unusual phrasing"}
     for name in ("shell", "urls", "secrets", "phrases"):
         items = getattr(findings, name)
         findings.totals[name] = len(items)
         if len(items) > MAX_FINDINGS_PER_KIND:
             findings.notes.append(
-                f"{len(items)} {name} findings; only the first {MAX_FINDINGS_PER_KIND} are listed."
+                f"{len(items):,} {readable[name]} findings. Only the first {MAX_FINDINGS_PER_KIND} are listed."
             )
             del items[MAX_FINDINGS_PER_KIND:]
     return findings

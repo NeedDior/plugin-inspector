@@ -11,11 +11,8 @@ import sys
 from pathlib import Path
 
 from plugin_inspector import __version__
-from plugin_inspector.components import find_components
-from plugin_inspector.config import load_config
-from plugin_inspector.manifest import load_manifest
-from plugin_inspector.patterns import find_patterns
-from plugin_inspector.reader import list_files
+from plugin_inspector.inspection import inspect_folder
+from plugin_inspector.report import format_text
 
 # Exit codes. They describe whether the tool could do its job,
 # never what it found. A finding must never change the exit code,
@@ -42,6 +39,13 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def allow_any_characters(stream) -> None:
+    """Some Windows terminals cannot show every character. Show a '?' instead of crashing."""
+    reconfigure = getattr(stream, "reconfigure", None)
+    if reconfigure is not None:
+        reconfigure(errors="replace")
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     folder = Path(args.path)
@@ -56,93 +60,9 @@ def main(argv: list[str] | None = None) -> int:
         )
         return EXIT_BAD_INPUT
 
-    manifest = load_manifest(folder)
-
-    # Temporary output. Step 5 replaces this with the full report.
-    print(f"Inspecting: {folder.resolve()}")
-    print()
-    print(f"Plugin details (from {manifest.source}):")
-    print(f"  Name:        {manifest.name or '(not set)'}")
-    print(f"  Version:     {manifest.version or '(not set)'}")
-    print(f"  Description: {manifest.description or '(not set)'}")
-    for note in manifest.notes:
-        print(f"  Note: {note}")
-
-    listing = list_files(folder)
-    components = find_components(listing.files, manifest)
-    config = load_config(folder, listing.files, manifest)
-
-    print()
-    if not listing.files:
-        print("This folder has no files, so the plugin adds nothing.")
-    print("What it adds:")
-    for label, items in (
-        ("Skills", components.skills),
-        ("Commands", components.commands),
-        ("Agents", components.agents),
-        ("Programs in bin/ (added to the command path)", components.bin_programs),
-    ):
-        print(f"  {label}: {len(items)}")
-        for item in items:
-            print(f"    - {item.name}  ({item.source})")
-    print(f"  Hooks: {len(config.hooks)}")
-    print(f"  MCP servers: {len(config.mcp_servers)}")
-    if config.lsp_servers:
-        print(f"  LSP servers: {len(config.lsp_servers)}")
-    if config.monitors:
-        print(f"  Background monitors: {len(config.monitors)}")
-    for note in components.notes:
-        print(f"  Note: {note}")
-
-    if config.hooks:
-        print()
-        print("Hooks (run automatically when the event happens):")
-        for hook in config.hooks:
-            print(f"  - Event: {hook.event}   Matcher: {hook.matcher}   Type: {hook.kind}")
-            print(f"    Runs: {hook.runs}")
-            print(f"    From: {hook.source}")
-    for title, servers in (("MCP servers", config.mcp_servers), ("LSP servers", config.lsp_servers)):
-        if not servers:
-            continue
-        print()
-        print(f"{title} (started or connected to while the plugin is on):")
-        for server in servers:
-            print(f"  - {server.name}   Type: {server.transport}")
-            print(f"    Runs: {server.runs}")
-            if server.env_names:
-                print(f"    Sets environment variables: {', '.join(server.env_names)}")
-            print(f"    From: {server.source}")
-    if config.monitors:
-        print()
-        print("Background monitors (commands that keep running in the background):")
-        for monitor in config.monitors:
-            print(f"  - {monitor.name}")
-            print(f"    Runs: {monitor.command}")
-            print(f"    From: {monitor.source}")
-    if config.notes:
-        print()
-        for note in config.notes:
-            print(f"Note: {note}")
-
-    findings = find_patterns(folder, listing.files)
-    for title, kind in (
-        ("Shell commands found", "shell"),
-        ("Web addresses found", "urls"),
-        ("Secret-looking files and environment variables referenced", "secrets"),
-        ("Unusual phrasing found (text that tries to change how Claude follows instructions)", "phrases"),
-    ):
-        items = getattr(findings, kind)
-        print()
-        print(f"{title}: {findings.totals[kind]}")
-        for item in items:
-            print(f"  - {item.label}")
-            print(f"    {item.source}:{item.line}  {item.text}")
-    for note in findings.notes:
-        print(f"Note: {note}")
-    for path, reason in findings.skipped:
-        print(f"  Skipped: {path} {reason}.")
-    for path, reason in listing.skipped:
-        print(f"  Skipped: {path} {reason}.")
-    if listing.truncated:
-        print(f"  Note: the folder has more than {len(listing.files):,} files; only the first were listed.")
+    result = inspect_folder(folder)
+    allow_any_characters(sys.stdout)
+    if args.json:
+        print("JSON output is not available yet. Showing the text report.", file=sys.stderr)
+    print(format_text(result), end="")
     return EXIT_OK

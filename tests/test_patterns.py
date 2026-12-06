@@ -202,4 +202,4 @@ def test_total_count_is_kept_when_list_is_shortened(tmp_path, monkeypatch):
     found = inspect(tmp_path)
     assert len(found.urls) == 2
     assert found.totals["urls"] == 5
-    assert "only the first 2" in found.notes[0]
+    assert "Only the first 2" in found.notes[0]
