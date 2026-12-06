@@ -30,12 +30,15 @@
 - Step 3: reading what runs. `config.py` lists every hook (event, matcher, type, what it runs), every MCP and LSP server (command and arguments, or web address), and background monitors, each with its source file. It reads `hooks/hooks.json`, `.mcp.json`, `.lsp.json`, `monitors/monitors.json`, and whatever `plugin.json` adds inline or by path. 60 tests pass, 1 skipped.
 - Step 4: pattern finders. `patterns.py` reads every text file through the safe reader and lists, with file and line: shell commands (curl, wget, rm, sudo, chmod, ssh, eval, base64, and download-then-run chains like `curl ... | sh`), web addresses, secret-looking files (`~/.ssh`, `.env`, `~/.aws`, ...) and secret-looking environment variable names, and "unusual phrasing" in markdown that tries to change how Claude follows instructions. 101 tests pass, 1 skipped.
 - Step 5: the finished report. `inspection.py` runs every check once and keeps the results together; `report.py` turns them into sections (about, at a glance, what it adds, hooks, MCP servers, shell commands, web addresses, secret-looking references, unusual phrasing, notes, not read) and ends with the footer. Findings are grouped by file and line, so one line with three findings is shown once. Hidden terminal codes and invisible Unicode characters in plugin text are shown as visible codes. The CLI is now a few lines long. 111 tests pass, 1 skipped.
+- Step 6: `--json`. `report.format_json` writes the same facts as the text report, plus a `schema_version` so other programs can tell if the shape ever changes, and the disclaimer as a field. No verdict fields. 123 tests pass, 1 skipped.
 
 **What broke**
 - Nothing failed this step. The design choice that prevented trouble: a manifest path like `../elsewhere` is refused, so a plugin cannot make the inspector list files outside its own folder.
 - Step 3 tests all passed on the first run, because each broken-input case (wrong types, missing keys, invalid JSON) was written as a test alongside the code.
 - Running the tool on its own project folder showed that each list stops at 200 findings, so the header said "200" when the real count was 1,424. That number was not a lie, but it was not the truth either. The report now shows the real total and says the list was shortened.
 - Two Step 5 tests guessed how many dots the "At a glance" lines would have, and guessed wrong. The tests now check the label and the number, which is what matters, instead of the exact spacing.
+- In Step 6 a backslash got lost while editing (`"
+"` turned into a real line break), so the file would not even load. Running the tool right after the edit showed the error at once, before any test.
 
 **What I learned**
 - In `plugin.json`, `skills` adds folders to the default one, but `commands` and `agents` replace it. A tool that only looked in `commands/` could miss a plugin's real commands.
@@ -47,3 +50,5 @@
 - A regex works on text, so it cannot know intent. That is why the report says "found", never "dangerous".
 - A report printed to a terminal is itself an attack surface. Text like `[2K` can erase a line on screen, so a plugin could hide a finding. Every piece of plugin text goes through `clean()` before it is printed.
 - Keeping "finding things" and "printing things" in separate modules means the next step (`--json`) only needs a new printer, not new checks.
+- JSON with `ensure_ascii=True` writes hidden characters as escapes like ``. A terminal shows them harmlessly, and a program reading the JSON still gets the exact original text.
+- A missing value is written as `null`, not left out, so programs can rely on every key being there.

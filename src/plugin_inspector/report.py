@@ -1,4 +1,4 @@
-"""Turn an Inspection into the plain-English text report.
+"""Turn an Inspection into a report: plain-English text, or JSON.
 
 Rules this module keeps:
 - It states facts and where they came from. It never says "safe",
@@ -13,8 +13,11 @@ Rules this module keeps:
 
 from __future__ import annotations
 
+import json
 import re
+from dataclasses import asdict
 
+from plugin_inspector import __version__
 from plugin_inspector.inspection import Inspection
 from plugin_inspector.patterns import Finding
 
@@ -27,6 +30,7 @@ PHRASE_EXPLANATION = (
     "instructions. The same words can appear in harmless text: read the line and decide."
 )
 MAX_LOCATIONS_PER_URL = 5
+JSON_SCHEMA_VERSION = 1  # raise this if the JSON shape ever changes
 
 # Control characters (except tab and newline, handled separately), zero-width
 # characters, and Unicode direction overrides.
@@ -185,3 +189,63 @@ def format_text(result: Inspection) -> str:
 
     lines += ["", "-" * 72, FOOTER, EMPTY_SECTION_NOTE]
     return "\n".join(lines) + "\n"
+
+
+def format_json(result: Inspection) -> str:
+    """The same facts as the text report, as JSON for other programs.
+
+    `ensure_ascii=True` writes every non-ASCII or control character as an
+    escape like \\u001b, so the JSON can be printed to any terminal safely,
+    and a program reading it gets the exact original text back.
+    """
+    m, comp, cfg, found = result.manifest, result.components, result.config, result.findings
+
+    def server_dict(server) -> dict:
+        return {**asdict(server), "runs": server.runs}
+
+    data = {
+        "schema_version": JSON_SCHEMA_VERSION,
+        "tool": {"name": "plugin-inspector", "version": __version__},
+        "folder": str(result.folder),
+        "plugin": {
+            "name": m.name,
+            "version": m.version,
+            "description": m.description,
+            "manifest_found": m.found,
+            "manifest_file": m.source if m.found else None,
+        },
+        "summary": {
+            "skills": len(comp.skills),
+            "commands": len(comp.commands),
+            "agents": len(comp.agents),
+            "bin_programs": len(comp.bin_programs),
+            "hooks": len(cfg.hooks),
+            "mcp_servers": len(cfg.mcp_servers),
+            "lsp_servers": len(cfg.lsp_servers),
+            "monitors": len(cfg.monitors),
+            "shell_commands": found.totals.get("shell", 0),
+            "web_addresses": found.totals.get("urls", 0),
+            "secret_references": found.totals.get("secrets", 0),
+            "unusual_phrasing": found.totals.get("phrases", 0),
+        },
+        "components": {
+            "skills": [asdict(c) for c in comp.skills],
+            "commands": [asdict(c) for c in comp.commands],
+            "agents": [asdict(c) for c in comp.agents],
+            "bin_programs": [asdict(c) for c in comp.bin_programs],
+        },
+        "hooks": [asdict(h) for h in cfg.hooks],
+        "mcp_servers": [server_dict(s) for s in cfg.mcp_servers],
+        "lsp_servers": [server_dict(s) for s in cfg.lsp_servers],
+        "monitors": [asdict(x) for x in cfg.monitors],
+        "findings": {
+            "shell_commands": [asdict(f) for f in found.shell],
+            "web_addresses": [asdict(f) for f in found.urls],
+            "secret_references": [asdict(f) for f in found.secrets],
+            "unusual_phrasing": [asdict(f) for f in found.phrases],
+        },
+        "notes": result.notes,
+        "not_read": [{"path": path, "reason": reason} for path, reason in result.not_read],
+        "disclaimer": f"{FOOTER} {EMPTY_SECTION_NOTE}",
+    }
+    return json.dumps(data, indent=2, ensure_ascii=True) + "\n"

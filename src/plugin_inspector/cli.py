@@ -12,7 +12,7 @@ from pathlib import Path
 
 from plugin_inspector import __version__
 from plugin_inspector.inspection import inspect_folder
-from plugin_inspector.report import format_text
+from plugin_inspector.report import format_json, format_text
 
 # Exit codes. They describe whether the tool could do its job,
 # never what it found. A finding must never change the exit code,
@@ -62,7 +62,6 @@ def main(argv: list[str] | None = None) -> int:
 
     result = inspect_folder(folder)
     allow_any_characters(sys.stdout)
-    if args.json:
-        print("JSON output is not available yet. Showing the text report.", file=sys.stderr)
-    print(format_text(result), end="")
+    report = format_json(result) if args.json else format_text(result)
+    print(report, end="")
     return EXIT_OK
