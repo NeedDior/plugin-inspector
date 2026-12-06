@@ -48,6 +48,15 @@ def test_shows_hooks_and_servers(fixtures, capsys):
     assert "Runs: node ${CLAUDE_PLUGIN_ROOT}/server/index.js --fake" in out
 
 
+def test_shows_findings_with_neutral_labels(fixtures, capsys):
+    main([str(fixtures / "suspicious-plugin")])
+    out = capsys.readouterr().out
+    assert "Unusual phrasing found" in out
+    assert "scripts/install.sh:3" in out
+    for verdict in ("malicious", "dangerous", "unsafe", "safe to install"):
+        assert verdict not in out.lower()
+
+
 def test_empty_folder_message(tmp_path, capsys):
     assert main([str(tmp_path)]) == EXIT_OK
     assert "has no files" in capsys.readouterr().out

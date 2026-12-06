@@ -14,6 +14,7 @@ from plugin_inspector import __version__
 from plugin_inspector.components import find_components
 from plugin_inspector.config import load_config
 from plugin_inspector.manifest import load_manifest
+from plugin_inspector.patterns import find_patterns
 from plugin_inspector.reader import list_files
 
 # Exit codes. They describe whether the tool could do its job,
@@ -122,6 +123,24 @@ def main(argv: list[str] | None = None) -> int:
         print()
         for note in config.notes:
             print(f"Note: {note}")
+
+    findings = find_patterns(folder, listing.files)
+    for title, kind in (
+        ("Shell commands found", "shell"),
+        ("Web addresses found", "urls"),
+        ("Secret-looking files and environment variables referenced", "secrets"),
+        ("Unusual phrasing found (text that tries to change how Claude follows instructions)", "phrases"),
+    ):
+        items = getattr(findings, kind)
+        print()
+        print(f"{title}: {findings.totals[kind]}")
+        for item in items:
+            print(f"  - {item.label}")
+            print(f"    {item.source}:{item.line}  {item.text}")
+    for note in findings.notes:
+        print(f"Note: {note}")
+    for path, reason in findings.skipped:
+        print(f"  Skipped: {path} {reason}.")
     for path, reason in listing.skipped:
         print(f"  Skipped: {path} {reason}.")
     if listing.truncated:
