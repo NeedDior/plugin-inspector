@@ -1,0 +1,32 @@
+"""Tests for the command-line entry point."""
+
+import pytest
+
+from plugin_inspector.cli import EXIT_BAD_INPUT, EXIT_OK, main
+
+
+def test_existing_folder_returns_ok(tmp_path, capsys):
+    assert main([str(tmp_path)]) == EXIT_OK
+    assert "Inspecting" in capsys.readouterr().out
+
+
+def test_missing_folder_gives_friendly_message(tmp_path, capsys):
+    missing = tmp_path / "does-not-exist"
+    assert main([str(missing)]) == EXIT_BAD_INPUT
+    err = capsys.readouterr().err
+    assert "Could not find" in err
+    assert "Traceback" not in err
+
+
+def test_file_instead_of_folder_gives_friendly_message(tmp_path, capsys):
+    a_file = tmp_path / "plugin.json"
+    a_file.write_text("{}", encoding="utf-8")
+    assert main([str(a_file)]) == EXIT_BAD_INPUT
+    assert "not a folder" in capsys.readouterr().err
+
+
+def test_help_works(capsys):
+    with pytest.raises(SystemExit) as exit_info:
+        main(["--help"])
+    assert exit_info.value.code == 0
+    assert "plugin-inspector" in capsys.readouterr().out

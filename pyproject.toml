@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "plugin-inspector"
+version = "0.1.0.dev0"
+description = "Read a Claude Code plugin folder and print a plain-English list of what it would do. Reads files as text only; never runs them."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []  # standard library only
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+plugin-inspector = "plugin_inspector.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
