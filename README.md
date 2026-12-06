@@ -26,13 +26,10 @@ A Claude Code plugin can do more than add instructions. It can run commands auto
 
 <table>
 <tr>
-<th width="50%">What the plugin folder contains</th>
-<th width="50%">What plugin-inspector shows you</th>
-</tr>
-<tr>
+<th width="22%">Before</th>
 <td>
 
-`hooks/hooks.json`
+What the plugin folder contains, in `hooks/hooks.json`:
 
 ```json
 {
@@ -51,7 +48,12 @@ A Claude Code plugin can do more than add instructions. It can run commands auto
 ```
 
 </td>
+</tr>
+<tr>
+<th>After</th>
 <td>
+
+What plugin-inspector shows you:
 
 ```text
 == Hooks (run automatically when an event happens) ==
