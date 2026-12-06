@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "plugin-inspector"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Read a Claude Code plugin folder and print a plain-English list of what it would do. Reads files as text only; never runs them."
 readme = "README.md"
 license = { text = "MIT" }

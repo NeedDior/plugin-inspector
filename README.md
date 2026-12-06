@@ -12,7 +12,7 @@ Read a plugin or skill folder before you install it, and see what it would do on
 [![Dependencies: none](https://img.shields.io/badge/dependencies-none-2ea44f?style=flat-square)](pyproject.toml)
 [![Runs nothing it reads](https://img.shields.io/badge/runs%20plugin%20code-never-e36209?style=flat-square)](#what-it-does-not-do)
 
-[Why](#why) · [Quick start](#quick-start) · [What it reports](#what-it-reports) · [Example](#example-report) · [What it does not do](#what-it-does-not-do) · [JSON](#json-output) · [Development](#development)
+[Why](#why) · [Quick start](#quick-start) · [With Claude Code](#using-it-with-claude-code) · [What it reports](#what-it-reports) · [Example](#example-report) · [What it does not do](#what-it-does-not-do) · [JSON](#json-output) · [Development](#development)
 
 </div>
 
@@ -106,6 +106,22 @@ python -m pip uninstall plugin-inspector
 ```
 
 </details>
+
+## Using it with Claude Code
+
+plugin-inspector is a separate tool, not a Claude Code plugin. You run it in a terminal before you install a plugin, so the check does not depend on the thing being checked.
+
+1. Get a copy of the plugin you are considering, usually by cloning its repository:
+   ```bash
+   git clone https://github.com/someone/some-plugin
+   ```
+2. Inspect it:
+   ```bash
+   plugin-inspector some-plugin
+   ```
+3. Read the report. If you decide to go ahead, install the plugin in Claude Code as usual with `/plugin install`.
+
+It works the same way on a single skill folder (a folder with a `SKILL.md`).
 
 ## What it reports
 

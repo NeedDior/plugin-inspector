@@ -32,6 +32,7 @@
 - Step 5: the finished report. `inspection.py` runs every check once and keeps the results together; `report.py` turns them into sections (about, at a glance, what it adds, hooks, MCP servers, shell commands, web addresses, secret-looking references, unusual phrasing, notes, not read) and ends with the footer. Findings are grouped by file and line, so one line with three findings is shown once. Hidden terminal codes and invisible Unicode characters in plugin text are shown as visible codes. The CLI is now a few lines long. 111 tests pass, 1 skipped.
 - Step 6: `--json`. `report.format_json` writes the same facts as the text report, plus a `schema_version` so other programs can tell if the shape ever changes, and the disclaimer as a field. No verdict fields. 123 tests pass, 1 skipped.
 - Final step for version 0.1: rewrote the README. It has a centered header with an original "Plugin Facts" label image, badges, jump links, a before/after table (a real `hooks.json` next to the real report), one main command, tables of what it reports and what it does not do, real example output, the JSON keys, exit codes, and how the code is organized.
+- Released version 0.1.0: set the version number, added `CHANGELOG.md` and a "Using it with Claude Code" README section, tagged the commit `v0.1.0`, and published a GitHub release.
 
 **What broke**
 - Nothing failed this step. The design choice that prevented trouble: a manifest path like `../elsewhere` is refused, so a plugin cannot make the inspector list files outside its own folder.
@@ -54,3 +55,4 @@
 - JSON with `ensure_ascii=True` writes hidden characters as escapes like ``. A terminal shows them harmlessly, and a program reading the JSON still gets the exact original text.
 - A missing value is written as `null`, not left out, so programs can rely on every key being there.
 - A README is a promise. Every example in ours is copied from real output, and the "What it does not do" table is as important as the feature list.
+- A version number has rules: Python accepts `0.1.0` or `0.1.0a1` (alpha), but not `0.a`. A git tag marks the exact commit that is version 0.1.0, so anyone can get that version back later.
