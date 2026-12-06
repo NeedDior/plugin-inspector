@@ -31,6 +31,7 @@
 - Step 4: pattern finders. `patterns.py` reads every text file through the safe reader and lists, with file and line: shell commands (curl, wget, rm, sudo, chmod, ssh, eval, base64, and download-then-run chains like `curl ... | sh`), web addresses, secret-looking files (`~/.ssh`, `.env`, `~/.aws`, ...) and secret-looking environment variable names, and "unusual phrasing" in markdown that tries to change how Claude follows instructions. 101 tests pass, 1 skipped.
 - Step 5: the finished report. `inspection.py` runs every check once and keeps the results together; `report.py` turns them into sections (about, at a glance, what it adds, hooks, MCP servers, shell commands, web addresses, secret-looking references, unusual phrasing, notes, not read) and ends with the footer. Findings are grouped by file and line, so one line with three findings is shown once. Hidden terminal codes and invisible Unicode characters in plugin text are shown as visible codes. The CLI is now a few lines long. 111 tests pass, 1 skipped.
 - Step 6: `--json`. `report.format_json` writes the same facts as the text report, plus a `schema_version` so other programs can tell if the shape ever changes, and the disclaimer as a field. No verdict fields. 123 tests pass, 1 skipped.
+- Final step for version 0.1: rewrote the README. It has a centered header with an original "Plugin Facts" label image, badges, jump links, a before/after table (a real `hooks.json` next to the real report), one main command, tables of what it reports and what it does not do, real example output, the JSON keys, exit codes, and how the code is organized.
 
 **What broke**
 - Nothing failed this step. The design choice that prevented trouble: a manifest path like `../elsewhere` is refused, so a plugin cannot make the inspector list files outside its own folder.
@@ -52,3 +53,4 @@
 - Keeping "finding things" and "printing things" in separate modules means the next step (`--json`) only needs a new printer, not new checks.
 - JSON with `ensure_ascii=True` writes hidden characters as escapes like ``. A terminal shows them harmlessly, and a program reading the JSON still gets the exact original text.
 - A missing value is written as `null`, not left out, so programs can rely on every key being there.
+- A README is a promise. Every example in ours is copied from real output, and the "What it does not do" table is as important as the feature list.

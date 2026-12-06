@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="300" viewBox="0 0 520 300" role="img" aria-label="plugin-inspector: an ingredients label for Claude Code plugins">
+  <rect x="4" y="4" width="512" height="292" rx="10" fill="#ffffff" stroke="#111111" stroke-width="6"/>
+  <g font-family="Helvetica, Arial, sans-serif" fill="#111111">
+    <text x="26" y="58" font-size="40" font-weight="900">Plugin Facts</text>
+    <text x="26" y="84" font-size="16">Read before you install. Nothing is run.</text>
+    <rect x="26" y="98" width="468" height="10"/>
+    <text x="26" y="134" font-size="17" font-weight="700">Hooks</text>
+    <text x="494" y="134" font-size="17" font-weight="700" text-anchor="end">event · matcher · command</text>
+    <line x1="26" y1="146" x2="494" y2="146" stroke="#111111" stroke-width="1.5"/>
+    <text x="26" y="172" font-size="17" font-weight="700">MCP servers</text>
+    <text x="494" y="172" font-size="17" text-anchor="end">command · arguments · URL</text>
+    <line x1="26" y1="184" x2="494" y2="184" stroke="#111111" stroke-width="1.5"/>
+    <text x="26" y="210" font-size="17" font-weight="700">Shell commands</text>
+    <text x="494" y="210" font-size="17" text-anchor="end">file · line</text>
+    <line x1="26" y1="222" x2="494" y2="222" stroke="#111111" stroke-width="1.5"/>
+    <text x="26" y="248" font-size="17" font-weight="700">URLs · secrets · phrasing</text>
+    <text x="494" y="248" font-size="17" text-anchor="end">file · line</text>
+    <rect x="26" y="260" width="468" height="5"/>
+    <text x="26" y="284" font-size="13">Facts, not verdicts. Not a security guarantee.</text>
+  </g>
+</svg>
